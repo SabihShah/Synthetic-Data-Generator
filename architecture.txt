@@ -1,0 +1,181 @@
+# Pseudo-code approach
+1. Create prompts: "car license plate, front view, daylight"
+2. Use SD to generate car images
+3. Vary: lighting (day/night), angle, weather, occlusion
+```
+
+### Step 2: Add Control with ControlNet
+- Use depth maps to control where plate appears
+- Use edge detection to ensure plate has correct geometry
+
+### Step 3: Auto-label with SAM
+- Feed generated image to SAM
+- Extract bounding box for license plate region
+- Save in COCO or YOLO format
+
+### Validation
+- Train a simple YOLO model on 100 synthetic images
+- Test on real images
+- Measure: precision, recall, mAP
+
+## Phase 3: Scale to Intruders (Week 4-5)
+
+**More complex - human figures in security scenarios**
+
+### Generation Strategy
+```
+Prompts:
+- "person climbing fence, night vision, security camera view"
+- "intruder breaking window, low light, cctv footage style"
+- "person walking in restricted area, overhead view"
+```
+
+### ControlNet Usage
+- **Pose control**: Generate people in specific suspicious poses
+- **Depth control**: Place people at correct distances
+- **Canny edge**: Maintain scene structure
+
+### Labeling Approach
+1. SAM segments the person
+2. Post-process to get tight bounding box
+3. Add class label: "intruder"
+4. Store metadata: pose, lighting condition, occlusion level
+
+## Phase 4: Weapons Detection (Week 6-7)
+
+**Most sensitive - requires careful handling**
+
+### Ethical Considerations
+- Focus on training data for security systems
+- Document intended use
+- Consider regulations in your region
+
+### Generation Approach
+```
+Scenarios:
+- "handgun on table, security scan view"
+- "knife in hand, cctv angle"
+- "weapon concealed in bag, x-ray style"
+```
+
+### Advanced Techniques
+- **Inpainting**: Generate scene, then inpaint weapon in specific location
+- **Composite generation**: Generate weapon separately, composite into scene
+- Use ControlNet for precise weapon placement and orientation
+
+### Labeling
+- SAM for segmentation
+- Post-process to handle small objects (weapons can be small in frame)
+- Multiple labels: weapon type, visibility, context
+
+## Phase 5: Build the Pipeline (Week 8-9)
+
+### Architecture
+```
+[Prompt Generator] → [SD + ControlNet] → [Image Generator]
+                                              ↓
+                                    [Quality Filter]
+                                              ↓
+                                         [SAM Model]
+                                              ↓
+                                    [Label Processor]
+                                              ↓
+                              [Dataset Builder (COCO/YOLO)]
+```
+
+### Key Components
+
+**1. Prompt Generator**
+- Templates with variables
+- Systematic variation (lighting, angle, occlusion)
+- Negative prompts for quality
+
+**2. Quality Filter**
+- Reject blurry/malformed images
+- Check if target object is present (using CLIP)
+- Ensure reasonable image statistics
+
+**3. Label Processor**
+- Convert SAM masks to bounding boxes
+- Handle multiple objects per image
+- Verify label quality (size, position checks)
+
+**4. Dataset Builder**
+- Organize in standard format
+- Split: train/val/test
+- Generate metadata JSON
+
+## Phase 6: Validation & Iteration (Week 10)
+
+### Validation Strategy
+1. **Visual inspection**: Review 100 random samples
+2. **Train baseline model**: YOLO on synthetic data only
+3. **Test on real data**: Measure performance drop
+4. **Fine-tune**: Mix synthetic + small real dataset
+
+### Key Metrics to Track
+- Label accuracy (compare SAM labels vs manual on sample)
+- Model performance (mAP on real test set)
+- Domain gap (synthetic vs real performance difference)
+- Diversity metrics (unique scenes, poses, conditions)
+
+## Phase 7: Advanced Enhancements (Ongoing)
+
+### Data Augmentation
+- Background replacement
+- Weather/lighting variations
+- Occlusion simulation
+- Blur/noise addition
+
+### Domain Adaptation
+- Style transfer to match real camera footage
+- Generate data matching specific camera characteristics
+- Simulate compression artifacts
+
+### Active Learning Loop
+- Identify where model fails on real data
+- Generate targeted synthetic data for those scenarios
+- Retrain and evaluate
+
+## Practical Tips
+
+### Start Simple
+1. Generate 100 images of ONE category
+2. Label manually to validate SAM quality
+3. Train tiny model
+4. Iterate before scaling
+
+### Common Pitfalls
+- **Over-reliance on synthetic**: Always validate on real data
+- **Lack of diversity**: Vary prompts significantly
+- **Poor labels**: SAM isn't perfect - add validation step
+- **Ignoring domain gap**: Style of synthetic vs real differs
+
+### Resource Management
+- Start with SD 1.5 (lighter, faster)
+- Use lower resolutions initially (512x512)
+- Batch generate overnight
+- Cache generated images
+
+## Project Structure
+```
+synthetic-cv-dataset/
+├── generators/
+│   ├── stable_diffusion.py
+│   ├── controlnet_handler.py
+│   └── prompt_templates.py
+├── labelers/
+│   ├── sam_segmentation.py
+│   └── label_validator.py
+├── pipeline/
+│   ├── dataset_builder.py
+│   └── quality_filter.py
+├── configs/
+│   └── generation_config.yaml
+├── scripts/
+│   ├── generate_batch.py
+│   └── validate_dataset.py
+└── datasets/
+    ├── intruders/
+    ├── weapons/
+    └── license_plates/

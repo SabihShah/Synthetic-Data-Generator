@@ -1,0 +1,66 @@
+# config.yaml - Configuration for synthetic dataset generation
+
+# Model settings
+models:
+  stable_diffusion: "stabilityai/stable-diffusion-3-medium-tensorrt"
+  sam_checkpoint: "./sam_vit_h_4b8939.pth"
+  sam_model_type: "vit_h"
+
+# Generation settings
+generation:
+  num_images: 100  # Start small
+  image_size: 512
+  batch_size: 1
+  guidance_scale: 7.5
+  num_inference_steps: 50
+
+# Scene categories
+scenes:
+  indoor:
+    - "living room"
+    - "kitchen"
+    - "bedroom"
+    - "office"
+    - "garage"
+  
+  outdoor:
+    - "street"
+    - "parking lot"
+    - "backyard"
+    - "park"
+    - "building entrance"
+
+# Objects to generate
+objects:
+  - "bottle"
+  - "backpack"
+  - "laptop"
+  - "phone"
+  - "keys"
+  - "book"
+  - "cup"
+  - "chair"
+  - "bicycle"
+  - "car"
+
+# Weather/Lighting conditions
+conditions:
+  lighting:
+    - "bright daylight"
+    - "overcast"
+    - "golden hour"
+    - "dusk"
+    - "night"
+  
+  weather:
+    - "clear"
+    - "rainy"
+    - "foggy"
+    - "snowy"
+
+# Output settings
+output:
+  base_dir: "./synthetic_dataset"
+  images_dir: "images"
+  labels_dir: "labels"
+  format: "yolo"  # or "coco"
